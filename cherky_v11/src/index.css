@@ -1,0 +1,579 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Estedad";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/estedad/files/estedad-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "Estedad";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/estedad/files/estedad-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Inter", "Estedad", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-paper: #ffffff;
+  --color-card: #d8d5cc;
+  --color-ink: #171719;
+  --color-sand: #a99a86;
+  --color-clay: #756052;
+  --color-umber: #474440;
+  --color-gold: #e3d1a5;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #ffffff;
+  color: #171719;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+  /* a phone: no pull-to-refresh / rubber-band, no grey flash on tap, no long-press callout on the board */
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+/* the Farsi interface is set in Estedad (the cards keep their own fonts: see CardView) */
+html.lang-fa,
+html.lang-fa body,
+html.lang-fa #root {
+  font-family: "Estedad", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: normal;
+}
+
+/* Arabic-script letters join each other: no letter-spacing, no capitals in the Farsi interface (the card text is not touched) */
+html.lang-fa :where(*):not(textarea):not([data-card] *) {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* the board itself is not selectable, but text boxes are (iOS refuses to edit inside user-select: none) */
+.card-text,
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+textarea,
+button {
+  font-family: inherit;
+}
+
+.card-text {
+  scrollbar-width: none;
+}
+.card-text::-webkit-scrollbar {
+  display: none;
+}
+
+.chrome-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #d8d5cc;
+  background: #ffffff;
+  color: #474440;
+  font-size: 12.5px;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.chrome-btn:hover {
+  background: #d8d5cc;
+  border-color: #a99a86;
+}
+.chrome-btn[data-on="true"] {
+  background: #474440;
+  border-color: #474440;
+  color: #d8d5cc;
+}
+
+.kbd {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #474440;
+  color: #d8d5cc;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise {
+  animation: rise 0.35s ease both;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid #d8d5cc;
+  border-top-color: #474440;
+  animation: spin 0.8s linear infinite;
+}
+
+.grp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(216, 213, 204, 0.12);
+  color: #d8d5cc;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.grp-btn:hover {
+  background: rgba(216, 213, 204, 0.28);
+}
+.grp-wide {
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@keyframes caret-blink {
+  0%, 55% {
+    opacity: 1;
+  }
+  56%, 100% {
+    opacity: 0;
+  }
+}
+.caret-blink {
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+
+@keyframes mic-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+.mic-pulse {
+  animation: mic-pulse 2s ease-out infinite;
+}
+
+.card-text:not(.native-text)::selection {
+  background: transparent;
+}
+.native-text {
+  -webkit-touch-callout: default;
+}
+/* the highlight of selected text in a card is drawn in a colour of the palette that stands out from the card (--handle: see CardView) */
+.native-text::selection {
+  background: color-mix(in srgb, var(--handle, #474440) 36%, transparent);
+}
+
+/* touch / mouse: the round buttons around cards are small, but their touch target is not (an invisible 6 px margin all round) */
+.hit-pad {
+  position: fixed;
+}
+.hit-pad::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+}
+
+/* the garbage can that comes up while cards are dragged */
+@keyframes bin-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.bin-in {
+  animation: bin-in 0.18s ease-out both;
+}
+
+/* the microphone button: while it is held, a ring closes around it — at the end the language switches */
+@keyframes hold-ring {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.hold-ring {
+  animation: hold-ring var(--hold-ms, 450ms) linear both;
+}
+
+/* a group's title tag rising to the link button's line when the group is selected */
+
+/* touch / mouse: a little ring that opens, at once, where an empty place of the board was tapped or clicked */
+
+/* the menu's round buttons drop in one after the other */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.drop-in {
+  animation: drop-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-in {
+    animation: none;
+  }
+}
+
+
+/* dark mode: the menus and dialogs turn dark together with the board (the class is on the page: see App) */
+html.dark-ui .menu-backdrop {
+  background-color: rgba(23, 23, 25, 0.82);
+}
+html.dark-ui .menu-panel {
+  background: #26262a !important;
+  color: #d8d5cc;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 40px 80px -30px rgba(0, 0, 0, 0.85) !important;
+}
+html.dark-ui .menu-panel .text-ink {
+  color: #ecebe5;
+}
+html.dark-ui .menu-panel .text-umber {
+  color: #d8d5cc;
+}
+html.dark-ui .menu-panel .text-clay {
+  color: #b9ab9b;
+}
+html.dark-ui .menu-panel [class*="bg-white/"] {
+  background-color: rgba(216, 213, 204, 0.08);
+}
+html.dark-ui .menu-panel [class*="border-white/"] {
+  border-color: rgba(216, 213, 204, 0.16);
+}
+html.dark-ui .menu-panel .border-sand,
+html.dark-ui .menu-panel [class*="border-umber"] {
+  border-color: rgba(216, 213, 204, 0.4);
+}
+/* (filled buttons and chips: light on the dark panel, with dark letters) */
+html.dark-ui .menu-panel .bg-umber,
+html.dark-ui .menu-panel .bg-ink {
+  background-color: #d8d5cc;
+}
+html.dark-ui .menu-panel .bg-umber.text-card,
+html.dark-ui .menu-panel .bg-ink.text-card,
+html.dark-ui .menu-panel .bg-umber .text-card,
+html.dark-ui .menu-panel .bg-ink .text-card {
+  color: #171719;
+}
+/* the walkthrough offer is a dark panel already: it just goes a shade darker, and its button stays light */
+html.dark-ui .menu-panel-dark {
+  background: #26262a !important;
+}
+html.dark-ui .menu-panel-dark .text-card {
+  color: #d8d5cc;
+}
+html.dark-ui .menu-panel-dark .bg-card {
+  background-color: #d8d5cc;
+}
+html.dark-ui .menu-panel-dark .bg-card.text-ink {
+  color: #171719;
+}
+
+/* a new card grows in from 60 % and fades in: the voice button of a card that has just been selected appears the same way */
+@keyframes voice-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.voice-pop {
+  animation: voice-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* The name "cherky" and its slogan keep their own font, size and spacing in the Farsi interface too: the Farsi rules above (Estedad, no
+   letter-spacing) do not reach them. (Written with the class twice so that it wins over the Farsi rule that has !important.) */
+html.lang-fa .keep-latin.keep-latin {
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+}
+html.lang-fa .keep-latin-tight.keep-latin-tight {
+  letter-spacing: -0.025em !important;
+}
+
+/* the little triangle marks: the same triangle whether they are only offered or on — filled with the full colour of their card while
+   they are only offered, red once they have been pressed. The turn about the corner's fillet centre is animated — see MarkTriangles. */
+.mark-orbit {
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+/* (the glyph is scaled about its own centre by --g, so that it stays readable when the board is zoomed far out) */
+.mark-glyph {
+  transform: scale(var(--g, 1));
+}
+.mark-btn {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.18s ease;
+}
+.mark-btn svg {
+  overflow: visible;
+}
+.mark-btn path {
+  transition: fill 0.2s ease, fill-opacity 0.2s ease;
+}
+.mark-btn:focus-visible {
+  outline: 1.5px solid currentColor;
+  outline-offset: -6px;
+  border-radius: 50%;
+}
+.mark-btn:active {
+  transform: scale(calc(var(--g, 1) * 0.9));
+}
+@media (prefers-reduced-motion: reduce) {
+  .bin-in,
+  .mark-orbit,
+  .mark-btn path {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------------
+ * the main menu: a plain white page that scrolls as far as it has to — without showing a scrollbar
+ * ------------------------------------------------------------------------------------------------------------------------- */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.menu-page {
+  color: #474440;
+}
+.mp-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 0.15s, transform 0.1s, opacity 0.15s;
+}
+.mp-btn:active {
+  transform: scale(0.985);
+}
+.mp-btn.fill {
+  background: #474440;
+  color: #ffffff;
+}
+.mp-btn.fill:hover {
+  opacity: 0.88;
+}
+.mp-btn.line {
+  background: #ffffff;
+  color: #474440;
+  border: 1.5px solid #474440;
+}
+.mp-btn.line:hover {
+  background: rgba(71, 68, 64, 0.05);
+}
+.mp-field {
+  background: #ffffff;
+  border: 1.5px solid rgba(71, 68, 64, 0.3);
+  transition: border-color 0.15s;
+}
+.mp-field:focus-within {
+  border-color: #474440;
+}
+/* the line between two boards (and under the last one): the thinnest line a screen can draw — half a pixel is rounded up to one device pixel */
+.mp-hair {
+  height: 0;
+  border-top: 0.5px solid rgba(71, 68, 64, 0.3);
+}
+/* room above and below the line between two boards: a picked board has a 2.5 px line round it, and the two lines of neighbours must never
+   touch each other or cover the thin line between them — it stays clear in the middle of the gap */
+.mp-gap {
+  margin: 8px 0;
+}
+/* a board in the list: it is picked by holding it (the same line and tick as a picked card) */
+.mp-row {
+  transition: background-color 0.15s, transform 0.12s;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+.mp-row:hover {
+  background: rgba(71, 68, 64, 0.05);
+}
+.mp-row:active {
+  transform: scale(0.992);
+}
+.mp-row.sel {
+  outline: 2.5px solid #474440;
+  outline-offset: 0;
+  background: rgba(71, 68, 64, 0.04);
+}
+.mp-row:focus-visible {
+  outline: 2px solid rgba(71, 68, 64, 0.5);
+}
+.mp-tick {
+  background: #474440;
+  color: #ffffff;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+/* the button bar that comes up while boards are picked: a pill of round buttons, like the bar under picked cards */
+.mp-pill {
+  background: #ffffff;
+  border: 1px solid rgba(71, 68, 64, 0.16);
+  box-shadow: 0 2px 6px rgba(71, 68, 64, 0.14), 0 14px 28px -14px rgba(71, 68, 64, 0.45);
+}
+.mp-round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #474440;
+  border: 1.3px solid #474440;
+  /* (each button of the bar stands on its own: it has its own soft shadow) */
+  box-shadow: 0 2px 6px rgba(71, 68, 64, 0.14), 0 14px 28px -14px rgba(71, 68, 64, 0.45);
+  transition: transform 0.1s;
+}
+.mp-round:active {
+  transform: scale(0.94);
+}
+.mp-round.fill {
+  background: #474440;
+  color: #ffffff;
+}
+
+html.dark-ui .menu-page {
+  color: #d8d5cc;
+}
+html.dark-ui .menu-page .text-ink {
+  color: #ecebe5;
+}
+html.dark-ui .menu-page .text-umber {
+  color: #d8d5cc;
+}
+html.dark-ui .menu-page .mp-btn.fill {
+  background: #d8d5cc;
+  color: #474440;
+}
+html.dark-ui .menu-page .mp-btn.fill:hover {
+  opacity: 0.88;
+}
+html.dark-ui .menu-page .mp-btn.line {
+  background: transparent;
+  color: #d8d5cc;
+  border-color: #d8d5cc;
+}
+html.dark-ui .menu-page .mp-btn.line:hover {
+  background: rgba(216, 213, 204, 0.08);
+}
+html.dark-ui .menu-page .mp-field {
+  background: #26262a;
+  border-color: rgba(216, 213, 204, 0.3);
+}
+html.dark-ui .menu-page .mp-field:focus-within {
+  border-color: #d8d5cc;
+}
+html.dark-ui .menu-page .mp-hair {
+  border-top-color: rgba(216, 213, 204, 0.34);
+}
+html.dark-ui .menu-page [class*="bg-umber/"]:hover {
+  background-color: rgba(216, 213, 204, 0.12);
+}
+html.dark-ui .menu-page .mp-row:hover {
+  background: rgba(216, 213, 204, 0.07);
+}
+html.dark-ui .menu-page .mp-row.sel {
+  outline-color: #d8d5cc;
+  background: rgba(216, 213, 204, 0.06);
+}
+html.dark-ui .menu-page .mp-tick {
+  background: #d8d5cc;
+  color: #474440;
+  box-shadow: 0 0 0 3px #171719;
+}
+html.dark-ui .menu-page .mp-pill {
+  background: #26262a;
+  border-color: rgba(216, 213, 204, 0.22);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 28px -14px rgba(0, 0, 0, 0.8);
+}
+html.dark-ui .menu-page .mp-round {
+  background: #26262a;
+  color: #d8d5cc;
+  border-color: #d8d5cc;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 28px -14px rgba(0, 0, 0, 0.8);
+}
+html.dark-ui .menu-page .mp-round.fill {
+  background: #d8d5cc;
+  color: #474440;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-row,
+  .mp-btn,
+  .mp-round {
+    transition: none;
+  }
+}
